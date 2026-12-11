@@ -20,7 +20,6 @@ Canlı: https://www.mertorhan.com
 ## Teknoloji
 
 - Django
-- Django REST Framework (API)
 - SQLite
 - Pillow (görsel işleme, otomatik küçültme)
 - python-decouple (ortam ayarları)
@@ -67,7 +66,6 @@ Veritabanını kur ve çalıştır:
     gallery/    fotoğraflar
     movies/     film ve dizi incelemeleri
     books/      kitaplar ve alıntılar
-    api/        salt-okur JSON API (/api/v1/)
     docs/       kararlar, teknik künye, canlıya çıkış
     scripts/    bakım betikleri (yedekleme)
     static/     CSS ve statik dosyalar

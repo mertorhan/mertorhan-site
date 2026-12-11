@@ -11,7 +11,6 @@ Kaynak: `requirements.txt`
 | Paket | Sürüm |
 |---|---|
 | Django | 6.0.6 |
-| djangorestframework | 3.18.0 |
 | pillow | 12.2.0 |
 | python-decouple | 3.8 |
 | markdown-it-py | 4.2.0 |
@@ -25,7 +24,7 @@ Kaynak: `requirements.txt`
 
 ## Uygulamalar
 
-Kaynak: `INSTALLED_APPS` (yerel uygulamalar + `rest_framework`)
+Kaynak: `INSTALLED_APPS` (yerel uygulamalar)
 
 | App | İçerik |
 |---|---|
@@ -35,7 +34,6 @@ Kaynak: `INSTALLED_APPS` (yerel uygulamalar + `rest_framework`)
 | `guide` | Gezi rotaları/mekânlar (Guide) ve koordinatlı durakları (GuideStop) |
 | `movies` | Film/dizi incelemeleri (Review) + Director, Screenwriter, Actor, Genre, ReviewScore |
 | `books` | Kitaplar (Book) + Author, Translator, Publisher, Genre, BookScore, BookQuote |
-| `api` | Model yok. DRF ile salt-okur uçlar: blog, movies, books, photos ve `filters/*` |
 
 ## URL kökleri
 
@@ -49,7 +47,6 @@ Kaynak: `config/urls.py`
 | `/guide/` | guide |
 | `/filmler/` | movies |
 | `/kitaplar/` | books |
-| `/api/v1/` | api |
 | `/favicon.ico` | static dosyaya yönlendirme |
 | `/` | core — **her zaman en altta kalmalı**, üste alınırsa diğer adresleri yutar |
 
@@ -66,8 +63,6 @@ Canlıya çıkış adımları: [deploy.md](deploy.md)
 
 ## Bilinen tuzaklar
 
-- **API adresi www ile çalışır:** `https://www.mertorhan.com/api/v1/`
-  — www'suz adres 404 veriyor. _(6 Eylül 2026'da curl ile ölçüldü.)_
 - **Yerel veritabanı canlıdan geride.** Tasarım işlerinde yereldeki görüntü
   canlıyı yansıtmayabilir.
 - **Site geneli Referrer-Policy: `same-origin`** (Django varsayılanı;
