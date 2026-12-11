@@ -78,8 +78,8 @@ class Book(models.Model):
     # Yukaridaki author ve translator metin alanlari BILEREK duruyor
     # (movies'teki KB-32 sirasinin aynisi): once bu iliskiler kuruluyor,
     # sonra veri admin'den elle giriliyor, eski alanlar EN SON ayri bir
-    # kartta siliniyor. Sira ters cevrilemez — API ve mobil uygulama su an
-    # bu metin alanlarina bagli.
+    # kartta siliniyor. API ve mobil uygulama kaldirildi (MO-20); bu metin
+    # alanlarina artik dis bagimlilik yok, ama silinmeleri ayri kartin isi.
     #
     # related_name verilmedi: varsayilan book_set yeterli, filtre sorgulari
     # Book uzerinden ileri yonde calisacak.
