@@ -19,11 +19,14 @@ Canlı: https://www.mertorhan.com
 
 ## Teknoloji
 
-- Django 6.0.6
+- Django
+- Django REST Framework (API)
 - SQLite
 - Pillow (görsel işleme, otomatik küçültme)
 - python-decouple (ortam ayarları)
 - Leaflet + OpenStreetMap (harita)
+
+Sürümler ve ayrıntı: [docs/kunye.md](docs/kunye.md)
 
 ## Yerelde çalıştırma
 
@@ -64,6 +67,8 @@ Veritabanını kur ve çalıştır:
     gallery/    fotoğraflar
     movies/     film ve dizi incelemeleri
     books/      kitaplar ve alıntılar
+    api/        salt-okur JSON API (/api/v1/)
+    docs/       kararlar, teknik künye, canlıya çıkış
     scripts/    bakım betikleri (yedekleme)
     static/     CSS ve statik dosyalar
     media/      yüklenen görseller (depoda yok)
