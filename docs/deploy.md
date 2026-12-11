@@ -30,6 +30,10 @@ Adımlar **sırasıyla** uygulanır. Ortam bilgisi için: [kunye.md](kunye.md)
    öncesinde alınmış yedektir (`force`, betiğin "yalnızca Pazartesi" kontrolünü
    atlar; yedek `~/backups`'a düşer).
 
+   _Not:_ Betik medya klasörünü de arşivler ve her türden yalnızca son 8
+   yedeği tutar; fazlasını siler. Haftalık zamanlanmış görev de aynı
+   betiği kullanır (KB-17).
+
 5. **Statik dosya değiştiyse topla**
    ```bash
    python manage.py collectstatic --noinput
