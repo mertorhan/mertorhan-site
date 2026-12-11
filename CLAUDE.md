@@ -15,27 +15,22 @@ Site bir vitrin/rehber — reklam panosu değil.
 - Dürüstlük > estetik.
 - Kimlik: kuran/üreten bağımsız biri. "İş arayan" tonu kullanma.
 
-## Teknik künye
-- Django 6.0.6 · SQLite · python-decouple · Pillow
-- Yerel: `~/Desktop/mertorhan-site` · sanal ortam proje içinde (`venv/`)
-- Canlı: PythonAnywhere · `~/mertorhan-site` · sanal ortam `mertorhan-env`
-- Depo: github.com/mertorhan/mertorhan-site (ana dal: `main`, **public**)
+## Belgeler
+Kalıcı bilgi `docs/` altındadır; bu dosyada yalnızca kurallar durur.
 
-## Uygulamalar (6)
-| App | İçerik |
-|---|---|
-| `core` | Profile, Experience, ContactMessage, ana sayfa, hakkında, `base.html` |
-| `blog` | BlogPost, Category |
-| `gallery` | Photo, görsel optimizasyon (`imaging.py`, `optimize_photos`) |
-| `guide` | Guide, GuideStop (haritalı gezi rotaları) |
-| `movies` | Review |
-| `books` | Book, BookQuote |
+- [docs/kararlar.md](docs/kararlar.md) — alınan kararlar (K-x, tarihli, silinmez)
+- [docs/kunye.md](docs/kunye.md) — stack ve sürümler, uygulamalar, URL kökleri, ortamlar, depo, bilinen tuzaklar
+- [docs/deploy.md](docs/deploy.md) — PythonAnywhere'e çıkış adımları
 
-## URL haritası (`config/urls.py`)
-`/admin/` · `/blog/` · `/gallery/` · `/guide/` · `/filmler/` · `/kitaplar/` · `/` (core)
+Kurallar:
+- Bir iş `requirements.txt`'i, `INSTALLED_APPS`'i ya da URL köklerini
+  değiştirirse `docs/kunye.md` **aynı işte** güncellenir.
+- Yeni bir karar alınırsa `docs/kararlar.md`'ye K-x olarak eklenir. Bunu ben
+  söylerim; kendiliğinden karar yazma.
 
+## URL sırası (`config/urls.py`)
 ⚠️ `path('', include('core.urls'))` **her zaman en altta** kalmalı — üste alınırsa
-diğer tüm adresleri yutar.
+diğer tüm adresleri yutar. Adres listesi: [docs/kunye.md](docs/kunye.md)
 
 ## Tasarım tokenları
 Renk ve font **asla sabit değer olarak yazılmaz**, `static/css/style.css` içindeki
@@ -61,8 +56,11 @@ python manage.py collectstatic
 
 ## JIRA
 
-İşler Jira'da takip edilir. Proje anahtarı: **KB**
-Kartlar `KB-12` gibi numaralanır; epic'ler de aynı anahtarı taşır (`KB-1`).
+İşler Jira'da takip edilir. Proje anahtarı: **MO**
+Kartlar `MO-12` gibi numaralanır; epic'ler de aynı anahtarı taşır (`MO-1`).
+
+Not: geçmiş commit'lerdeki `KB-x` numaraları eski Jira sitesine aittir
+([docs/kararlar.md](docs/kararlar.md), K-2).
 
 Bir işe başlarken sana kart numarasını veririm. Numara verilmediyse **sor** —
 kartsız iş yapmıyoruz.
@@ -102,16 +100,16 @@ belli olmaz. Test etmesi de geri alması da zorlaşır.
 ```bash
    git checkout main
    git pull
-   git checkout -b is/KB-12-kisa-aciklama
+   git checkout -b is/MO-12-kisa-aciklama
 ```
 
 ### Dal isimlendirme (Türkçe karakter ve boşluk YOK)
 
-Kalıp: `tur/KB-<numara>-kisa-aciklama`
+Kalıp: `tur/MO-<numara>-kisa-aciklama`
 
-- Geliştirme → `is/KB-12-galeri-asimetrik-duzen`
-- Hata düzeltme → `duzeltme/KB-15-lightbox-tasmasi`
-- Deneme → `deneme/KB-20-...`
+- Geliştirme → `is/MO-12-galeri-asimetrik-duzen`
+- Hata düzeltme → `duzeltme/MO-15-lightbox-tasmasi`
+- Deneme → `deneme/MO-20-...`
 
 Kart numarası dal adında **zorunlu.** Numarayı bilmiyorsan dal açma, bana sor.
 
@@ -125,8 +123,8 @@ Kart numarası dal adında **zorunlu.** Numarayı bilmiyorsan dal açma, bana so
 
 ### Rapor formatı
 
-    KART:     KB-12
-    DAL:      is/KB-12-galeri-asimetrik-duzen
+    KART:     MO-12
+    DAL:      is/MO-12-galeri-asimetrik-duzen
     COMMIT:   <commit mesaji/mesajlari>
     DEGISEN:  <dosya listesi, her biri icin tek satir neden>
     RISK:     <ne kirilabilir, neyi kacirmis olabilirim>
@@ -144,14 +142,16 @@ Dal silmek **veritabanını geri almaz.** Bu yüzden:
 - `makemigrations` çalıştırabilirsin.
 - **`migrate` komutunu onayım olmadan çalıştırma.**
 
+Sunucuda migrate öncesi yedek: [docs/deploy.md](docs/deploy.md) (4. adım).
+
 ## GIT KURALLARI
 - `git push` **yapma** — push'u ben yaparım.
 - `git merge` / `git rebase` **yapma** — merge kararı bana ait.
 - `git reset --hard`, `git clean` gibi yıkıcı komutları **asla** çalıştırma.
 - Commit mesajları Türkçe ama **Türkçe karakter kullanmadan** yazılır ve
   **kart numarasıyla başlar**:
-  `KB-12: Galeri asimetrik duzen`
-  `KB-15: Lightbox tasmasi duzeltildi`
+  `MO-12: Galeri asimetrik duzen`
+  `MO-15: Lightbox tasmasi duzeltildi`
 - Depo public — koda hiçbir sır, şifre, anahtar, kişisel e-posta gömülmez.
 
 ## DOKUNMA (değiştirme, silme, okuma amaçlı bile açma)

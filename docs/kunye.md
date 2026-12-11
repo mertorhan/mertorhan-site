@@ -29,9 +29,9 @@ Kaynak: `INSTALLED_APPS` (yerel uygulamalar + `rest_framework`)
 
 | App | İçerik |
 |---|---|
-| `core` | Profil (Profile), deneyimler (Experience), film/kitap puan kriterleri (RatingCriterion), iletişim mesajları (ContactMessage) |
+| `core` | Profil (Profile), deneyimler (Experience), film/kitap puan kriterleri (RatingCriterion), iletişim mesajları (ContactMessage); ana sayfa ve hakkında sayfaları (`home`, `about` view'ları); site iskeleti `core/templates/base.html` |
 | `blog` | Yazılar (BlogPost), kategoriler (Category), yazı içi bloklar (PostSection) |
-| `gallery` | Fotoğraflar (Photo, EXIF alanları ve küçük görsel), fotoğraf kategorileri (PhotoCategory) |
+| `gallery` | Fotoğraflar (Photo, EXIF alanları ve küçük görsel), fotoğraf kategorileri (PhotoCategory); görsel optimizasyon `gallery/imaging.py`; yönetim komutları `optimize_photos` (fotoğrafları küçültür, küçük kopya üretir) ve `foto_boyutlari` (`image_width` / `image_height` alanlarını doldurur) |
 | `guide` | Gezi rotaları/mekânlar (Guide) ve koordinatlı durakları (GuideStop) |
 | `movies` | Film/dizi incelemeleri (Review) + Director, Screenwriter, Actor, Genre, ReviewScore |
 | `books` | Kitaplar (Book) + Author, Translator, Publisher, Genre, BookScore, BookQuote |
@@ -59,6 +59,8 @@ Kaynak: `config/urls.py`
 |---|---|---|
 | Yerel | `~/Desktop/mertorhan-site` | proje içinde (`venv/`) |
 | Canlı (PythonAnywhere) | `~/mertorhan-site` | `mertorhan-env` |
+
+- **Depo:** `github.com/mertorhan/mertorhan-site` · ana dal `main` · **public**
 
 Canlıya çıkış adımları: [deploy.md](deploy.md)
 
