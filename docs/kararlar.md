@@ -41,3 +41,13 @@ Her kayıtta şu alanlar bulunur: **Tarih · Karar · Gerekçe · Etkisi · Kayn
 - **Etkisi:** Bir bilgi tek yerde yaşar: `docs/kararlar.md`, `docs/kunye.md`,
   `docs/deploy.md`.
 - **Kaynak:** Jira MO-9
+
+## K-4 — api uygulaması ve Django REST Framework kaldırıldı
+
+- **Tarih:** 2026-12-11
+- **Karar:** `api` uygulaması ve Django REST Framework kaldırıldı.
+- **Gerekçe:** Mobil uygulama bırakıldı (K-1), `api`'nin başka kullanıcısı
+  yok. Mert: "kodu azaltmak ve ucu azaltmak için".
+- **Etkisi:** `/api/v1/` artık yok; www'suz adresteki API 404 sorunu
+  (eski KB-103) da düştü.
+- **Kaynak:** Jira MO-13, MO-20

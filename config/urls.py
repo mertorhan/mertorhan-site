@@ -18,7 +18,6 @@ urlpatterns = [
     path('guide/', include('guide.urls')),
     path('filmler/', include('movies.urls')),
     path('kitaplar/', include('books.urls')),
-    path('api/v1/', include('api.urls')),
     # Tarayicilar ve botlar <link> etiketine bakmadan dogrudan /favicon.ico
     # isteyebiliyor; kok adresi static dosyaya yonlendir, 404 donmesin.
     path('favicon.ico', RedirectView.as_view(url=static_url('img/favicon.ico'))),
