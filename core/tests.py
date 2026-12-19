@@ -1,6 +1,7 @@
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
+from core.models import Profile
 from core.templatetags.experience_extras import split_chips
 
 
@@ -41,3 +42,22 @@ class HomePageTests(TestCase):
             self.response,
             f'href="{reverse("about")}" class="identity-link">Hakkında →</a>',
         )
+
+
+class AboutPageTests(TestCase):
+    TITLE = "Kendime tuttuğum, herkese açık bir defter."
+
+    def test_title_comes_from_profile_about_title(self):
+        Profile.objects.create(about_title=self.TITLE)
+        response = self.client.get(reverse("about"))
+        self.assertContains(response, f'<h1 class="page-title">{self.TITLE}</h1>')
+
+    def test_empty_about_title_falls_back_to_hakkinda(self):
+        Profile.objects.create(about_title="")
+        response = self.client.get(reverse("about"))
+        self.assertContains(response, '<h1 class="page-title">Hakkında</h1>')
+
+    def test_without_profile_page_loads_with_hakkinda_title(self):
+        response = self.client.get(reverse("about"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<h1 class="page-title">Hakkında</h1>')
