@@ -17,7 +17,7 @@ TAGLINE = (
     "süreçlere dönüştürmeyi seven; dünyayı fotoğraflayarak anlamaya çalışan biri."
 )
 
-ROLE_CHIPS = "Ürün yönetimi · Okur-yazar · Amatör fotoğrafçı"
+ROLE_CHIPS = "Ürün yönetimi | Okur · yazar | Amatör fotoğrafçı"
 
 ABOUT_TITLE = "Hakkımda"
 
