@@ -1678,6 +1678,15 @@ main {
     margin-bottom: 14px;
 }
 
+/* Giriş paragrafı (tagline altı) */
+.identity-intro {
+    font-size: 15px;
+    color: var(--secondary);
+    line-height: 1.6;
+    max-width: 640px;
+    margin-bottom: 14px;
+}
+
 /* Kimlik çipleri: nötr bej, role alanından üretilir */
 .identity-chips {
     display: flex;

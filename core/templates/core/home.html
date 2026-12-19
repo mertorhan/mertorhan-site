@@ -28,15 +28,17 @@
             {% if profile.tagline %}
             <p class="identity-tagline">{{ profile.tagline }}</p>
             {% else %}
-            <p class="identity-tagline">Karmaşık problemlerle uğraşmayı, onları çözüp dijital ürünlere ve süreçlere dönüştürmeyi seven; dünyayı fotoğraflayarak anlamaya çalışan biri.</p>
+            <p class="identity-tagline">Karmaşık problemleri çözüp dijital ürünlere ve süreçlere dönüştürmeyi seven; dünyayı fotoğraflayarak anlamaya çalışan biri.</p>
             {% endif %}
+
+            <p class="identity-intro">Bu site benim kayıt defterim: okuduklarımı, izlediklerimi, gezdiğim yerleri ve öğrenirken aldığım notları burada tutuyorum. Kimseye bir şey öğretmeye çalışmıyorum; okuyan birinin işine yararsa ne güzel.</p>
 
             <div class="identity-chips">
                 {% if profile.role %}{% for chip in profile.role|split_chips %}<span class="chip">{{ chip }}</span>{% endfor %}{% endif %}
                 <span class="chip">Yeni projelere açık</span>
             </div>
 
-            <a href="{% url 'about' %}" class="identity-link">Hakkımda →</a>
+            <a href="{% url 'about' %}" class="identity-link">Hakkında →</a>
         </div>
     </section>
 
