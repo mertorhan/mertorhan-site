@@ -1683,7 +1683,6 @@ main {
     font-size: 15px;
     color: var(--secondary);
     line-height: 1.6;
-    max-width: 640px;
     margin-bottom: 14px;
 }
 
