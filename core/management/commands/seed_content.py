@@ -19,7 +19,7 @@ TAGLINE = (
 
 ROLE_CHIPS = "Ürün yönetimi | Okur · yazar | Amatör fotoğrafçı"
 
-ABOUT_TITLE = "Hakkımda"
+ABOUT_TITLE = "Kendime tuttuğum, herkese açık bir defter."
 
 BIO = """Merakım en baştan beri iki koldan ilerledi: bir yanda işletme ve ekonomi, diğer yanda yazılım ve teknoloji. Bu ikisi tek başına beni tam yansıtmadığı için hep ikisini bir arada ele alan bir yaklaşım aradım; yolum da tam ortada duran bir alanla, Yönetim Bilişim Sistemleri (MIS) ile kesişti — işi teknolojiyle, insanı sistemle buluşturan bir alan.
 
