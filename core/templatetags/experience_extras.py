@@ -62,7 +62,14 @@ def experience_body(value):
 
 @register.filter
 def split_chips(value):
-    """'A · B · C' -> ['A', 'B', 'C']"""
+    """Kimlik çiplerini listeye böler.
+
+    Yeni biçim (ayraç "|"):  'A | Okur · yazar | C' -> ['A', 'Okur · yazar', 'C']
+    Eski biçim (ayraç "·"):  'A · B · C'            -> ['A', 'B', 'C']
+
+    Metinde "|" varsa yeni biçim sayılır; yoksa eski "·" ayracı kullanılır.
+    """
     if not value:
         return []
-    return [part.strip() for part in value.split("·") if part.strip()]
+    sep = "|" if "|" in value else "·"
+    return [part.strip() for part in value.split(sep) if part.strip()]
