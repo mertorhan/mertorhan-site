@@ -13,7 +13,7 @@ from core.models import Profile, Experience
 
 
 TAGLINE = (
-    "Karmaşık problemlerle uğraşmayı, onları çözüp dijital ürünlere ve "
+    "Karmaşık problemleri çözüp dijital ürünlere ve "
     "süreçlere dönüştürmeyi seven; dünyayı fotoğraflayarak anlamaya çalışan biri."
 )
 
