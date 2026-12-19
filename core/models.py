@@ -4,7 +4,13 @@ from django.db import models
 class Profile(models.Model):
     # --- Kimlik ---
     full_name = models.CharField("Ad Soyad", max_length=120, default="Mert Orhan")
-    role = models.CharField("Unvan", max_length=160, blank=True, default="")
+    role = models.CharField(
+        "Unvan",
+        max_length=160,
+        blank=True,
+        default="",
+        help_text="Çipleri | ile ayırın. Örnek: Ürün yönetimi | Okur · yazar | Amatör fotoğrafçı",
+    )
     tagline = models.CharField("Ana sayfa sloganı", max_length=200, blank=True, default="")
     photo = models.ImageField("Profil fotoğrafı", upload_to="profile/", blank=True, null=True)
 
