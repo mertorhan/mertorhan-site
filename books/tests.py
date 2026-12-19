@@ -57,3 +57,20 @@ class BookOzetTests(TestCase):
         ozet = self._ozet()
         self.assertIn("KİTAP", ozet)
         self.assertNotIn("YAZAR", ozet)
+
+
+class BookSayfaNotuTests(TestCase):
+    """MO-30: liste sayfasi ustundeki ozet kutusunun maddeleri."""
+
+    YENI_MADDELER = [
+        "Okuduğum kitapları buraya not ediyorum. Buranın benim için en büyük işlevi hafıza.",
+        "Zaman zaman geri dönüp bakmak hoşuma gidiyor: ne zaman ne okumuşum, hangisi bende nasıl bir iz bırakmış, nerelerin altını çizmişim, önerir miyim, yeniden okur muyum?",
+        "Yazarları, çevirmenleri ve yayınevlerini de not ediyorum. Böylece sevdiğim yazarları ve güvendiğim çevirmenleri zamanla kendiliğinden keşfediyorum.",
+    ]
+
+    def test_yeni_maddeler_var_eski_madde_yok(self):
+        yanit = self.client.get(reverse("book_list"))
+        self.assertEqual(yanit.status_code, 200)
+        for madde in self.YENI_MADDELER:
+            self.assertContains(yanit, madde)
+        self.assertNotContains(yanit, "Kitap eleştirmeni değilim")

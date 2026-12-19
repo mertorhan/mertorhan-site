@@ -118,3 +118,20 @@ class ReviewDetailKunyeTests(TestCase):
         yanit = self.client.get(reverse("review_detail", args=[review.slug]))
         self.assertContains(yanit, "Oyuncular")
         self.assertNotContains(yanit, "Başrol")
+
+
+class ReviewSayfaNotuTests(TestCase):
+    """MO-30: liste sayfasi ustundeki ozet kutusunun maddeleri."""
+
+    YENI_MADDELER = [
+        "İzlediğim filmleri ve dizileri buraya not ediyorum. Buranın benim için en büyük işlevi hafıza.",
+        "Zaman zaman geri dönüp bakmak hoşuma gidiyor: ne zaman ne izlemişim, hangisi bende nasıl bir iz bırakmış, önerir miyim, tekrar izler miyim?",
+        "Yönetmenleri, oyuncuları ve senaristleri de not ediyorum. Böylece sevdiğim isimleri zamanla kendiliğinden keşfediyorum.",
+    ]
+
+    def test_yeni_maddeler_var_eski_madde_yok(self):
+        yanit = self.client.get(reverse("review_list"))
+        self.assertEqual(yanit.status_code, 200)
+        for madde in self.YENI_MADDELER:
+            self.assertContains(yanit, madde)
+        self.assertNotContains(yanit, "Film eleştirmeni değilim")
