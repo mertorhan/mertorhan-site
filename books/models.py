@@ -73,6 +73,14 @@ class Book(models.Model):
     # published_at ile KARISTIRILMASIN: o auto_now_add, kaydin siteye
     # eklendigi tarih. release_year kitabin basim yili.
     release_year = models.PositiveIntegerField("Basım yılı", null=True, blank=True)
+    # Sayac (MO-37) icin. Ayni kitabin baskilari farkli sayfada olabilir:
+    # okunan baskininki girilir. MinValueValidator(1): 0 sayfa anlamsiz,
+    # bilinmiyorsa bos birakilir.
+    page_count = models.PositiveIntegerField(
+        "Sayfa sayısı", null=True, blank=True,
+        validators=[MinValueValidator(1)],
+        help_text="Okunan baskının sayfa sayısı.",
+    )
 
     # --- Künye: çoklu ilişkiler (KB-107) ---
     # Yukaridaki author ve translator metin alanlari BILEREK duruyor

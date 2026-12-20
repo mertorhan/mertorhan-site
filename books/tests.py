@@ -1,10 +1,72 @@
 import re
 from datetime import date
 
+from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
+from core.testing import admin_form_verisi
+
 from .models import Author, Book
+
+
+class BookSayfaSayisiTests(TestCase):
+    """MO-31: sayfa sayisi alani."""
+
+    def test_bos_birakilabilir(self):
+        kitap = Book.objects.create(title="Sayfasiz", author="Yazar", body="Ozet.")
+        # Veritabanindan geri okunan kayda bakiliyor, bellekteki nesneye degil.
+        self.assertIsNone(Book.objects.get(pk=kitap.pk).page_count)
+
+    def test_dolu_deger_geri_okunuyor(self):
+        kitap = Book.objects.create(
+            title="Sayfali", author="Yazar", body="Ozet.", page_count=320
+        )
+        self.assertEqual(Book.objects.get(pk=kitap.pk).page_count, 320)
+
+    def test_sifir_full_clean_de_reddediliyor(self):
+        # 0 PositiveIntegerField icin GECERLI (>= 0); reddeden MinValueValidator(1).
+        kitap = Book(title="Sifir", author="Yazar", body="Ozet.", page_count=0)
+        with self.assertRaises(ValidationError) as ctx:
+            kitap.full_clean()
+        self.assertIn("page_count", ctx.exception.error_dict)
+
+
+class BookAdminSayfaSayisiTests(TestCase):
+    """
+    MO-31: admin formu da 0'i reddediyor.
+
+    full_clean testi modeli olcer; bu sinif admin'in o dogrulamayi
+    gercekten cagirdigini (ModelForm._post_clean -> full_clean) olcer.
+    """
+
+    def setUp(self):
+        yonetici = User.objects.create_superuser("yonetici", password="x")
+        self.client.force_login(yonetici)
+        self.kitap = Book.objects.create(title="Kitap", slug="kitap", author="Yazar", body="Ozet.")
+        self.url = reverse("admin:books_book_change", args=[self.kitap.pk])
+
+    def _kaydet(self, page_count):
+        veri = admin_form_verisi(self.client.get(self.url))
+        veri["page_count"] = page_count
+        return self.client.post(self.url, veri)
+
+    def test_gecerli_deger_kaydediliyor(self):
+        # Kontrol testi: POST verisi saglam mi? Bu gecmezse asagidaki
+        # "0 kaydedilmedi" testi yanlis sebeple (bozuk POST) gecebilirdi.
+        yanit = self._kaydet("320")
+        self.assertEqual(yanit.status_code, 302)
+        self.kitap.refresh_from_db()
+        self.assertEqual(self.kitap.page_count, 320)
+
+    def test_sifir_reddediliyor(self):
+        yanit = self._kaydet("0")
+        # Basarili kayit 302 ile yonlendirir; hata varsa form 200 ile geri gelir.
+        self.assertEqual(yanit.status_code, 200)
+        self.assertIn("page_count", yanit.context["adminform"].form.errors)
+        self.kitap.refresh_from_db()
+        self.assertIsNone(self.kitap.page_count)
 
 
 class BookOzetTests(TestCase):

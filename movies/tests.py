@@ -1,9 +1,12 @@
 import re
 from datetime import date
 
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
+
+from core.testing import admin_form_verisi
 
 from .models import Actor, Director, Review
 
@@ -12,7 +15,8 @@ class ReviewRuntimeTests(TestCase):
     """KB-115: sure alani (dakika)."""
 
     def test_runtime_bos_birakilabilir(self):
-        # Sure girilmeden kayit olusabilmeli: dizi bitmeden sure bilinmiyor.
+        # Sure girilmeden kayit olusabilmeli: runtime yalnizca filmler icin
+        # (MO-31); dizilerde ve suresi bilinmeyen filmde bos kalir.
         review = Review.objects.create(title="Suresiz Film", body="Yorum.")
         # Bellekteki nesneye degil, veritabanindan geri okunan kayda bakiliyor;
         # yoksa test alanin kaydedildigini degil, Python nesnesine atandigini
@@ -32,6 +36,74 @@ class ReviewRuntimeTests(TestCase):
         with self.assertRaises(ValidationError) as ctx:
             review.full_clean()
         self.assertIn("runtime", ctx.exception.error_dict)
+
+
+class ReviewSayacAlanlariTests(TestCase):
+    """MO-31: dizi suresinin carpanlari (izlenen bolum, bolum suresi)."""
+
+    ALANLAR = ("episodes_watched", "episode_runtime")
+
+    def test_bos_birakilabilir(self):
+        review = Review.objects.create(title="Bos Dizi", body="Yorum.")
+        # runtime testlerindeki kalip: veritabanindan geri okunan kayda bak.
+        kayitli = Review.objects.get(pk=review.pk)
+        self.assertIsNone(kayitli.episodes_watched)
+        self.assertIsNone(kayitli.episode_runtime)
+
+    def test_dolu_deger_geri_okunuyor(self):
+        review = Review.objects.create(
+            title="Dolu Dizi", body="Yorum.", content_type="dizi",
+            episodes_watched=8, episode_runtime=45,
+        )
+        kayitli = Review.objects.get(pk=review.pk)
+        self.assertEqual(kayitli.episodes_watched, 8)
+        self.assertEqual(kayitli.episode_runtime, 45)
+
+    def test_sifir_full_clean_de_reddediliyor(self):
+        # 0 PositiveIntegerField icin GECERLI (>= 0); reddeden MinValueValidator(1).
+        # Validator kaldirilirsa bu test kirilmali.
+        for alan in self.ALANLAR:
+            with self.subTest(alan=alan):
+                review = Review(title="Sifir", body="Yorum.", **{alan: 0})
+                with self.assertRaises(ValidationError) as ctx:
+                    review.full_clean()
+                self.assertIn(alan, ctx.exception.error_dict)
+
+
+class ReviewAdminBolumSayisiTests(TestCase):
+    """
+    MO-31: admin formu da 0'i reddediyor.
+
+    full_clean testi modeli olcer; bu sinif admin'in o dogrulamayi
+    gercekten cagirdigini (ModelForm._post_clean -> full_clean) olcer.
+    """
+
+    def setUp(self):
+        yonetici = User.objects.create_superuser("yonetici", password="x")
+        self.client.force_login(yonetici)
+        self.review = Review.objects.create(title="Dizi", slug="dizi", body="Y.", content_type="dizi")
+        self.url = reverse("admin:movies_review_change", args=[self.review.pk])
+
+    def _kaydet(self, episodes_watched):
+        veri = admin_form_verisi(self.client.get(self.url))
+        veri["episodes_watched"] = episodes_watched
+        return self.client.post(self.url, veri)
+
+    def test_gecerli_deger_kaydediliyor(self):
+        # Kontrol testi: POST verisi saglam mi? Bu gecmezse asagidaki
+        # "0 kaydedilmedi" testi yanlis sebeple (bozuk POST) gecebilirdi.
+        yanit = self._kaydet("8")
+        self.assertEqual(yanit.status_code, 302)
+        self.review.refresh_from_db()
+        self.assertEqual(self.review.episodes_watched, 8)
+
+    def test_sifir_reddediliyor(self):
+        yanit = self._kaydet("0")
+        # Basarili kayit 302 ile yonlendirir; hata varsa form 200 ile geri gelir.
+        self.assertEqual(yanit.status_code, 200)
+        self.assertIn("episodes_watched", yanit.context["adminform"].form.errors)
+        self.review.refresh_from_db()
+        self.assertIsNone(self.review.episodes_watched)
 
 
 class ReviewOzetTests(TestCase):
