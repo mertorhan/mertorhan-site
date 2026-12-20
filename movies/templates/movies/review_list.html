@@ -44,7 +44,11 @@
     Ustteki Tumu/Film/Dizi haplari her seyi suzer; buradaki yedi filtre
     SADECE asagidaki grid'i suzer, one cikan karta dokunmaz.
 
-    JavaScript YOK: acilir paneller <details>, uygulama form gonderimi.
+    Acilir paneller <details>, uygulama form gonderimi.
+    Tek panel acik kurali JavaScript'siz: ayni name="filtre"yi tasiyan
+    <details> ogelerinden birini acinca tarayici digerlerini kendisi kapatir.
+    Disari tiklayinca ve Esc ile kapanma base.html'deki kucuk script'te;
+    script calismasa da paneller ve Uygula eskisi gibi calisir.
     Secenekler ve adetler view'da hazirlandi; burada sadece basiliyor.
 
     Gizli "tur" alani onemli: Uygula'ya basildiginda ustteki Film/Dizi
@@ -56,7 +60,7 @@
 
         <div class="filtre-liste">
             {% for filtre in filtreler %}
-            <details class="filtre-oge{% if filtre.secili_adet %} is-secili{% endif %}">
+            <details name="filtre" class="filtre-oge{% if filtre.secili_adet %} is-secili{% endif %}">
                 <summary class="filtre-baslik">
                     {{ filtre.baslik }}{% if filtre.secili_adet %} ({{ filtre.secili_adet }}){% endif %}
                 </summary>

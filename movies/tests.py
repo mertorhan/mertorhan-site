@@ -1,3 +1,6 @@
+import re
+from datetime import date
+
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
@@ -135,3 +138,28 @@ class ReviewSayfaNotuTests(TestCase):
         for madde in self.YENI_MADDELER:
             self.assertContains(yanit, madde)
         self.assertNotContains(yanit, "Film eleştirmeni değilim")
+
+
+class ReviewFiltreBaslikTests(TestCase):
+    """MO-32: filtre basligi ve tek acik panel."""
+
+    def setUp(self):
+        # Mevcut test verisinde watched_at dolu kayit yok; secenegi olmayan
+        # filtre gizlendigi icin yil filtresi gorunsun diye bir kayit kuruluyor.
+        Review.objects.create(
+            title="Tarihli", slug="tarihli", body="Y.", watched_at=date(2025, 5, 1)
+        )
+        self.yanit = self.client.get(reverse("review_list"))
+        self.assertEqual(self.yanit.status_code, 200)
+
+    def test_izledigim_yil_basligi(self):
+        self.assertContains(self.yanit, "İzlediğim yıl")
+        self.assertNotContains(self.yanit, "İzleme yılı")
+
+    def test_filtre_panelleri_name_filtre_tasiyor(self):
+        html = self.yanit.content.decode()
+        etiketler = re.findall(r'<details[^>]*class="filtre-oge[^"]*"[^>]*>', html)
+        # Bos liste her kontrolu sahte gecirir; once panel oldugundan emin ol.
+        self.assertTrue(etiketler)
+        for etiket in etiketler:
+            self.assertIn('name="filtre"', etiket)

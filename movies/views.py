@@ -210,7 +210,7 @@ def review_list(request):
     # ------------------------------------------------------------------
     ham_filtreler = [
         ("yapim", "Yapım yılı", _yil_secenekleri("release_year", secimler["yapim"])),
-        ("izleme", "İzleme yılı", _yil_secenekleri("watched_at", secimler["izleme"])),
+        ("izleme", "İzlediğim yıl", _yil_secenekleri("watched_at", secimler["izleme"])),
     ]
     ham_filtreler += [
         (ad, baslik, _isim_secenekleri(model, secimler[ad]))

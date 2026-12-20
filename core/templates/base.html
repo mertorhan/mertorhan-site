@@ -169,5 +169,38 @@
     </script>
 
 
+    <script>
+        // Filtre panelleri: disari tiklayinca ve Esc ile kapanir.
+        // Tek panel acik kurali bu script'te DEGIL, sablondaki
+        // <details name="filtre">'de: onu tarayici kendisi yapiyor.
+        (function () {
+            var filtreler = document.querySelectorAll(".filtre-oge");
+            if (!filtreler.length) return;   // filtresiz sayfada hicbir sey yapma
+
+            // Panelin icindeki tiklama (onay kutusu, etiket, baslik) kapatmaz;
+            // sadece acik panelin DISINA yapilan tiklama kapatir.
+            document.addEventListener("click", function (e) {
+                filtreler.forEach(function (d) {
+                    if (d.open && !d.contains(e.target)) d.open = false;
+                });
+            });
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key !== "Escape") return;
+                filtreler.forEach(function (d) {
+                    if (!d.open) return;
+                    // Kontrol KAPATMADAN ONCE: kapaninca icerideki odakli
+                    // onay kutusu gizlenir, tarayici odagi body'ye atabilir.
+                    var odakIceride = d.contains(document.activeElement);
+                    d.open = false;
+                    // Odak zaten paneldeyse basliga don (klavye kullanicisi
+                    // yerini kaybetmesin); fareyle acildiysa odak halkasi cikmasin.
+                    if (odakIceride) d.querySelector("summary").focus();
+                });
+            });
+        })();
+    </script>
+
+
 </body>
 </html>
