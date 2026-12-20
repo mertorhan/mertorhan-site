@@ -225,7 +225,7 @@ def book_list(request):
     # ------------------------------------------------------------------
     ham_filtreler = [
         ("basim", "Basım yılı", _yil_secenekleri("release_year", secimler["basim"])),
-        ("okuma", "Okuma yılı", _yil_secenekleri("read_at", secimler["okuma"])),
+        ("okuma", "Okuduğum yıl", _yil_secenekleri("read_at", secimler["okuma"])),
     ]
     ham_filtreler += [
         (ad, baslik, _isim_secenekleri(model, secimler[ad]))
