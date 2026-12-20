@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from core.testing import admin_form_verisi
 
-from .models import Author, Book
+from .models import Author, Book, Publisher, Translator
 
 
 class BookSayfaSayisiTests(TestCase):
@@ -122,6 +122,79 @@ class BookOzetTests(TestCase):
         ozet = self._ozet()
         self.assertIn("KİTAP", ozet)
         self.assertNotIn("YAZAR", ozet)
+
+
+class BookSayacTests(TestCase):
+    """MO-37: KİTAP · YAZAR · ÇEVİRMEN · YAYINEVİ · SAYFA."""
+
+    # Kalitim DEGIL: BookOzetTests'in testleri burada tekrar kosmasin.
+    _ozet = BookOzetTests._ozet
+
+    def setUp(self):
+        self._sira = 0
+
+    def _kitap(self, **alanlar):
+        self._sira += 1
+        alanlar.setdefault("title", f"Kitap {self._sira}")
+        alanlar.setdefault("slug", f"kitap-{self._sira}")
+        alanlar.setdefault("author", "Yazar")
+        alanlar.setdefault("body", "Ozet.")
+        return Book.objects.create(**alanlar)
+
+    def test_cevirmen_farkli_kisi_sayiyor(self):
+        ortak = Translator.objects.create(name="Ortak Çevirmen")
+        tek = Translator.objects.create(name="Tek Çevirmen")
+        bir, iki = self._kitap(), self._kitap()
+        bir.translators.add(ortak, tek)
+        iki.translators.add(ortak)
+        self.assertEqual(self._ozet()["ÇEVİRMEN"], 2)
+
+    def test_cevirmensiz_kitap_cevirmen_sayisini_degistirmiyor(self):
+        # Turkce yazilmis kitap: cevirmeni yok, "0" ya da "bilinmiyor"
+        # olarak sayilmaz.
+        self._kitap().translators.add(Translator.objects.create(name="Çevirmen"))
+        self._kitap()   # cevirmensiz
+        ozet = self._ozet()
+        self.assertEqual(ozet["KİTAP"], 2)
+        self.assertEqual(ozet["ÇEVİRMEN"], 1)
+
+    def test_yayinevi_farkli_kayit_sayiyor(self):
+        a = Publisher.objects.create(name="Yayınevi A")
+        b = Publisher.objects.create(name="Yayınevi B")
+        self._kitap(publisher=a)
+        self._kitap(publisher=a)
+        self._kitap(publisher=b)
+        self._kitap()   # yayinevsiz
+        self.assertEqual(self._ozet()["YAYINEVİ"], 2)
+
+    def test_sayfa_toplami_bos_olanlar_disarida(self):
+        self._kitap(page_count=320)
+        self._kitap(page_count=180)
+        self._kitap()   # sayfa sayisi bos
+        self.assertEqual(self._ozet()["SAYFA"], 500)
+
+    def test_yayinda_olmayan_kitap_sayilmiyor(self):
+        gizli = self._kitap(
+            page_count=900, is_published=False,
+            publisher=Publisher.objects.create(name="Gizli Yayınevi"),
+        )
+        gizli.translators.add(Translator.objects.create(name="Gizli Çevirmen"))
+        self._kitap(page_count=100)
+        ozet = self._ozet()
+        self.assertEqual(ozet["SAYFA"], 100)
+        self.assertNotIn("ÇEVİRMEN", ozet)
+        self.assertNotIn("YAYINEVİ", ozet)
+
+    def test_sayac_sirasi(self):
+        kitap = self._kitap(
+            page_count=200, publisher=Publisher.objects.create(name="P")
+        )
+        kitap.authors.add(Author.objects.create(name="A"))
+        kitap.translators.add(Translator.objects.create(name="T"))
+        self.assertEqual(
+            list(self._ozet()),
+            ["KİTAP", "YAZAR", "ÇEVİRMEN", "YAYINEVİ", "SAYFA"],
+        )
 
 
 class BookSayfaNotuTests(TestCase):
