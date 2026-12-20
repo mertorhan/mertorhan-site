@@ -1,4 +1,4 @@
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
 from django.db.models.functions import ExtractYear
 from django.shortcuts import render, get_object_or_404
 
@@ -146,14 +146,29 @@ def _ozet():
     doldurulmayi bekliyor, sayac 0 iken "0 YAZAR" basmak gereksiz
     gurultu. Veri girildikce satir kendiliginden dolar.
 
-    Kitapta sure yok — filmdeki SAAT istatistiginin karsiligi burada
-    bilerek yok.
+    Filmdeki SAAT'in karsiligi SAYFA: page_count toplami. Sayfa sayisi
+    bos birakilan kitap toplama girmez (SUM NULL'lari atlar).
+
+    ÇEVİRMEN ve YAYINEVİ farkli kayit sayar. Turkce yazilmis kitabin
+    cevirmeni yoktur: o kitap ÇEVİRMEN sayisini ne artirir ne dusurur,
+    "bilinmiyor" diye de sayilmaz. Farkli cevirmen sayimi bunu zaten
+    sagliyor, ozel kod yok.
     """
     taban = Book.objects.filter(is_published=True)
 
+    sayfa = taban.aggregate(Sum("page_count"))["page_count__sum"] or 0
+
+    def farkli(model):
+        # Ayni yazar/cevirmen/yayinevi birden fazla kitapta olabilir:
+        # JOIN satir cogaltir, distinct ile her kayit bir kez sayilir.
+        return model.objects.filter(book__is_published=True).distinct().count()
+
     sayilar = [
         (taban.count(), "KİTAP"),
-        (Author.objects.filter(book__is_published=True).distinct().count(), "YAZAR"),
+        (farkli(Author), "YAZAR"),
+        (farkli(Translator), "ÇEVİRMEN"),
+        (farkli(Publisher), "YAYINEVİ"),
+        (sayfa, "SAYFA"),
     ]
     return [{"sayi": sayi, "etiket": etiket} for sayi, etiket in sayilar if sayi]
 
