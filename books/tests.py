@@ -1,10 +1,33 @@
 import re
 from datetime import date
 
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
 from .models import Author, Book
+
+
+class BookSayfaSayisiTests(TestCase):
+    """MO-31: sayfa sayisi alani."""
+
+    def test_bos_birakilabilir(self):
+        kitap = Book.objects.create(title="Sayfasiz", author="Yazar", body="Ozet.")
+        # Veritabanindan geri okunan kayda bakiliyor, bellekteki nesneye degil.
+        self.assertIsNone(Book.objects.get(pk=kitap.pk).page_count)
+
+    def test_dolu_deger_geri_okunuyor(self):
+        kitap = Book.objects.create(
+            title="Sayfali", author="Yazar", body="Ozet.", page_count=320
+        )
+        self.assertEqual(Book.objects.get(pk=kitap.pk).page_count, 320)
+
+    def test_sifir_full_clean_de_reddediliyor(self):
+        # 0 PositiveIntegerField icin GECERLI (>= 0); reddeden MinValueValidator(1).
+        kitap = Book(title="Sifir", author="Yazar", body="Ozet.", page_count=0)
+        with self.assertRaises(ValidationError) as ctx:
+            kitap.full_clean()
+        self.assertIn("page_count", ctx.exception.error_dict)
 
 
 class BookOzetTests(TestCase):
