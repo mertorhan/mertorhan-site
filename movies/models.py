@@ -78,11 +78,27 @@ class Review(models.Model):
     release_year = models.PositiveIntegerField("Yapım yılı", null=True, blank=True)
     # Deger DAKIKA cinsinden girilir; ekranda saate cevrilip tam sayiya
     # yuvarlanarak gosterilecek.
-    # DIZILERDE tum bolumlerin TOPLAM suresi girilir, tek bolum suresi
-    # degil. Dizi bitmeden bos birakilir.
+    # YALNIZCA FILMLER icin. Diziler sureyi asagidaki iki alandan alir:
+    # episodes_watched x episode_runtime (karar: 21 Aralik, MO-31).
     # null=True bilincli: "sure girilmemis" ile "suresi 0" ayni sey degil.
     # Toplam hesabinda bos kayitlar sayilmaz.
-    runtime = models.PositiveIntegerField("Süre (dakika)", null=True, blank=True)
+    runtime = models.PositiveIntegerField(
+        "Süre (dakika)", null=True, blank=True,
+        help_text="Yalnızca filmler için. Dizilerde boş bırakın.",
+    )
+    # Dizi suresinin iki carpani. MinValueValidator(1): PositiveIntegerField
+    # 0'a izin verir ama "0 bolum" anlamsiz; bilinmiyorsa bos birakilir.
+    # Filmde dolu olamaz diye bir kural BILEREK yok, help_text yeterli.
+    episodes_watched = models.PositiveIntegerField(
+        "İzlenen bölüm sayısı", null=True, blank=True,
+        validators=[MinValueValidator(1)],
+        help_text="Diziler için. Filmlerde boş bırakın.",
+    )
+    episode_runtime = models.PositiveIntegerField(
+        "Bölüm süresi (dakika)", null=True, blank=True,
+        validators=[MinValueValidator(1)],
+        help_text="Diziler için. Filmlerde boş bırakın.",
+    )
     genre = models.CharField("Tarz (örn: Bilim Kurgu)", max_length=100, blank=True, default="")
 
     # --- Künye: çoklu ilişkiler (KB-32) ---
