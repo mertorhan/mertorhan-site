@@ -1,3 +1,6 @@
+import re
+from datetime import date
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -74,3 +77,29 @@ class BookSayfaNotuTests(TestCase):
         for madde in self.YENI_MADDELER:
             self.assertContains(yanit, madde)
         self.assertNotContains(yanit, "Kitap eleştirmeni değilim")
+
+
+class BookFiltreBaslikTests(TestCase):
+    """MO-32: filtre basligi ve tek acik panel."""
+
+    def setUp(self):
+        # Mevcut test verisinde read_at dolu kayit yok; secenegi olmayan
+        # filtre gizlendigi icin yil filtresi gorunsun diye bir kayit kuruluyor.
+        Book.objects.create(
+            title="Tarihli", slug="tarihli", author="Yazar", body="Ozet.",
+            read_at=date(2025, 5, 1),
+        )
+        self.yanit = self.client.get(reverse("book_list"))
+        self.assertEqual(self.yanit.status_code, 200)
+
+    def test_okudugum_yil_basligi(self):
+        self.assertContains(self.yanit, "Okuduğum yıl")
+        self.assertNotContains(self.yanit, "Okuma yılı")
+
+    def test_filtre_panelleri_name_filtre_tasiyor(self):
+        html = self.yanit.content.decode()
+        etiketler = re.findall(r'<details[^>]*class="filtre-oge[^"]*"[^>]*>', html)
+        # Bos liste her kontrolu sahte gecirir; once panel oldugundan emin ol.
+        self.assertTrue(etiketler)
+        for etiket in etiketler:
+            self.assertIn('name="filtre"', etiket)
