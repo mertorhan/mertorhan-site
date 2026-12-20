@@ -119,16 +119,16 @@ class ReviewOzetTests(TestCase):
         self.assertEqual(yanit.status_code, 200)
         return {oge["etiket"]: oge["sayi"] for oge in yanit.context["ozet"]}
 
-    def test_kayit_sayisi_dogru(self):
+    def test_film_sayisi_dogru(self):
         for i in range(3):
             Review.objects.create(title=f"Film {i}", slug=f"film-{i}", body="Yorum.")
-        self.assertEqual(self._ozet()["KAYIT"], 3)
+        self.assertEqual(self._ozet()["FİLM"], 3)
 
     def test_runtime_bos_kayitlar_saat_toplamina_girmiyor(self):
         Review.objects.create(title="Sureli", slug="sureli", body="Y.", runtime=120)
         Review.objects.create(title="Suresiz", slug="suresiz", body="Y.")
         ozet = self._ozet()
-        self.assertEqual(ozet["KAYIT"], 2)
+        self.assertEqual(ozet["FİLM"], 2)
         self.assertEqual(ozet["SAAT"], 2)
 
     def test_doksan_dakika_iki_saat(self):
@@ -158,7 +158,7 @@ class ReviewOzetTests(TestCase):
         Review.objects.create(title="Acik", slug="acik", body="Y.", runtime=60)
 
         ozet = self._ozet()
-        self.assertEqual(ozet["KAYIT"], 1)
+        self.assertEqual(ozet["FİLM"], 1)
         self.assertEqual(ozet["SAAT"], 1)
         self.assertNotIn("YÖNETMEN", ozet)
 
@@ -168,15 +168,17 @@ class ReviewOzetTests(TestCase):
         Review.objects.create(title="Bir Dizi", slug="bir-dizi", body="Y.", content_type="dizi")
         Review.objects.create(title="Iki Dizi", slug="iki-dizi", body="Y.", content_type="dizi")
 
-        self.assertEqual(self._ozet()["KAYIT"], 3)
-        self.assertEqual(self._ozet("?tur=dizi")["KAYIT"], 3)
-        self.assertEqual(self._ozet("?tur=film")["KAYIT"], 3)
+        for sorgu in ("", "?tur=dizi", "?tur=film"):
+            with self.subTest(sorgu=sorgu):
+                ozet = self._ozet(sorgu)
+                self.assertEqual(ozet["FİLM"], 1)
+                self.assertEqual(ozet["DİZİ"], 2)
 
     def test_sifir_olan_istatistik_listede_yok(self):
         # Hic yonetmen iliskisi girilmemis: "0 YÖNETMEN" basilmamali.
         Review.objects.create(title="Yalniz", slug="yalniz", body="Y.")
         ozet = self._ozet()
-        self.assertIn("KAYIT", ozet)
+        self.assertIn("FİLM", ozet)
         self.assertNotIn("YÖNETMEN", ozet)
         self.assertNotIn("SAAT", ozet)
 

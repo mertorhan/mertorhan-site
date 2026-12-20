@@ -1,4 +1,4 @@
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, F, Q, Sum
 from django.db.models.functions import ExtractYear
 from django.shortcuts import render, get_object_or_404
 
@@ -124,18 +124,44 @@ def _ozet():
 
     Bunun sonucu: toplam sure 30 dakikanin ALTINDAYKEN saat 0 cikar ve
     SAAT istatistigi hic basilmaz. Beklenen davranis, hata degil.
+
+    SAAT kurali (karar: 21 Aralik, MO-31/MO-37):
+      film -> yalnizca runtime (bolum alanlari dolu olsa da yok sayilir)
+      dizi -> yalnizca episodes_watched x episode_runtime (runtime dolu
+              olsa da yok sayilir); ikisinden biri bossa dizi toplama
+              girmez.
+    Kisi sayaclari (YÖNETMEN, SENARİST, OYUNCU) farkli kisi sayar.
     """
     taban = Review.objects.filter(is_published=True)
 
-    dakika = taban.aggregate(Sum("runtime"))["runtime__sum"] or 0
+    # Sayilar ve sure TEK sorguda. Kurallari veritabani uyguluyor:
+    # filter= her toplamin hangi turdeki kayitlara bakacagini soyluyor.
+    # Bolum alanlarindan biri bossa SQL'de NULL x sayi = NULL olur ve
+    # SUM NULL'lari atlar; yarim veri toplama kendiliginden girmez.
+    film, dizi = Q(content_type="film"), Q(content_type="dizi")
+    t = taban.aggregate(
+        film=Count("id", filter=film),
+        dizi=Count("id", filter=dizi),
+        film_dk=Sum("runtime", filter=film),
+        dizi_dk=Sum(F("episodes_watched") * F("episode_runtime"), filter=dizi),
+    )
+    dakika = (t["film_dk"] or 0) + (t["dizi_dk"] or 0)
     # Tam sayi aritmetigi, round() DEGIL: Python'un round'u bankaci
     # yuvarlamasi yapar (round(2.5) == 2) ve 150 dakika "2 saat"
     # gorunurdu. (dakika + 30) // 60 yarimi her zaman yukari atar.
     saat = (dakika + 30) // 60
 
+    def kisi(model):
+        # Ayni kisi birden fazla kayitta olabilir: JOIN satir cogaltir,
+        # distinct ile her kisi bir kez sayilir.
+        return model.objects.filter(review__is_published=True).distinct().count()
+
     sayilar = [
-        (taban.count(), "KAYIT"),
-        (Director.objects.filter(review__is_published=True).distinct().count(), "YÖNETMEN"),
+        (t["film"], "FİLM"),
+        (t["dizi"], "DİZİ"),
+        (kisi(Director), "YÖNETMEN"),
+        (kisi(Screenwriter), "SENARİST"),
+        (kisi(Actor), "OYUNCU"),
         (saat, "SAAT"),
     ]
     return [{"sayi": sayi, "etiket": etiket} for sayi, etiket in sayilar if sayi]
