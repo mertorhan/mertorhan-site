@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from core.testing import admin_form_verisi
 
-from .models import Actor, Director, Review
+from .models import Actor, Director, Review, Screenwriter
 
 
 class ReviewRuntimeTests(TestCase):
@@ -119,16 +119,16 @@ class ReviewOzetTests(TestCase):
         self.assertEqual(yanit.status_code, 200)
         return {oge["etiket"]: oge["sayi"] for oge in yanit.context["ozet"]}
 
-    def test_kayit_sayisi_dogru(self):
+    def test_film_sayisi_dogru(self):
         for i in range(3):
             Review.objects.create(title=f"Film {i}", slug=f"film-{i}", body="Yorum.")
-        self.assertEqual(self._ozet()["KAYIT"], 3)
+        self.assertEqual(self._ozet()["FİLM"], 3)
 
     def test_runtime_bos_kayitlar_saat_toplamina_girmiyor(self):
         Review.objects.create(title="Sureli", slug="sureli", body="Y.", runtime=120)
         Review.objects.create(title="Suresiz", slug="suresiz", body="Y.")
         ozet = self._ozet()
-        self.assertEqual(ozet["KAYIT"], 2)
+        self.assertEqual(ozet["FİLM"], 2)
         self.assertEqual(ozet["SAAT"], 2)
 
     def test_doksan_dakika_iki_saat(self):
@@ -158,7 +158,7 @@ class ReviewOzetTests(TestCase):
         Review.objects.create(title="Acik", slug="acik", body="Y.", runtime=60)
 
         ozet = self._ozet()
-        self.assertEqual(ozet["KAYIT"], 1)
+        self.assertEqual(ozet["FİLM"], 1)
         self.assertEqual(ozet["SAAT"], 1)
         self.assertNotIn("YÖNETMEN", ozet)
 
@@ -168,17 +168,124 @@ class ReviewOzetTests(TestCase):
         Review.objects.create(title="Bir Dizi", slug="bir-dizi", body="Y.", content_type="dizi")
         Review.objects.create(title="Iki Dizi", slug="iki-dizi", body="Y.", content_type="dizi")
 
-        self.assertEqual(self._ozet()["KAYIT"], 3)
-        self.assertEqual(self._ozet("?tur=dizi")["KAYIT"], 3)
-        self.assertEqual(self._ozet("?tur=film")["KAYIT"], 3)
+        for sorgu in ("", "?tur=dizi", "?tur=film"):
+            with self.subTest(sorgu=sorgu):
+                ozet = self._ozet(sorgu)
+                self.assertEqual(ozet["FİLM"], 1)
+                self.assertEqual(ozet["DİZİ"], 2)
 
     def test_sifir_olan_istatistik_listede_yok(self):
         # Hic yonetmen iliskisi girilmemis: "0 YÖNETMEN" basilmamali.
         Review.objects.create(title="Yalniz", slug="yalniz", body="Y.")
         ozet = self._ozet()
-        self.assertIn("KAYIT", ozet)
+        self.assertIn("FİLM", ozet)
         self.assertNotIn("YÖNETMEN", ozet)
         self.assertNotIn("SAAT", ozet)
+
+
+class ReviewSayacTests(TestCase):
+    """MO-37: FİLM · DİZİ · YÖNETMEN · SENARİST · OYUNCU · SAAT."""
+
+    # Kalitim DEGIL: ReviewOzetTests'ten turetilse onun testleri burada
+    # bir kez daha kosardi. Yalnizca yardimci fonksiyonu odunc aliyoruz.
+    _ozet = ReviewOzetTests._ozet
+
+    def setUp(self):
+        self._sira = 0
+
+    def _kayit(self, **alanlar):
+        self._sira += 1
+        alanlar.setdefault("title", f"Kayit {self._sira}")
+        alanlar.setdefault("slug", f"kayit-{self._sira}")
+        alanlar.setdefault("body", "Y.")
+        return Review.objects.create(**alanlar)
+
+    # --- FİLM / DİZİ ---
+    def test_film_ve_dizi_ayri_sayiliyor(self):
+        self._kayit(content_type="film")
+        self._kayit(content_type="dizi")
+        self._kayit(content_type="dizi")
+        ozet = self._ozet()
+        self.assertEqual(ozet["FİLM"], 1)
+        self.assertEqual(ozet["DİZİ"], 2)
+
+    def test_dizi_yoksa_dizi_sayaci_basilmiyor(self):
+        self._kayit(content_type="film")
+        self.assertNotIn("DİZİ", self._ozet())
+
+    # --- Kisiler ---
+    def test_kisi_sayaclari_farkli_kisi_sayiyor(self):
+        # Ayni yonetmen/senarist/oyuncu iki kayitta: her biri 1 sayilir.
+        for model, iliski, etiket in [
+            (Director, "directors", "YÖNETMEN"),
+            (Screenwriter, "screenwriters", "SENARİST"),
+            (Actor, "actors", "OYUNCU"),
+        ]:
+            with self.subTest(etiket=etiket):
+                ortak = model.objects.create(name=f"Ortak {etiket}")
+                tek = model.objects.create(name=f"Tek {etiket}")
+                bir, iki = self._kayit(), self._kayit()
+                getattr(bir, iliski).add(ortak, tek)
+                getattr(iki, iliski).add(ortak)
+                self.assertEqual(self._ozet()[etiket], 2)
+
+    def test_yayinda_olmayan_kaydin_kisileri_sayilmiyor(self):
+        gizli = self._kayit(is_published=False)
+        gizli.screenwriters.add(Screenwriter.objects.create(name="Gizli Senarist"))
+        gizli.actors.add(Actor.objects.create(name="Gizli Oyuncu"))
+        self._kayit()
+        ozet = self._ozet()
+        self.assertNotIn("SENARİST", ozet)
+        self.assertNotIn("OYUNCU", ozet)
+
+    # --- SAAT ---
+    def test_filmde_bolum_alanlari_yok_sayiliyor(self):
+        # Yalnizca 60 dk sayilmali (1 saat); bolumler sayilsaydi 560 dk = 9 saat.
+        self._kayit(content_type="film", runtime=60, episodes_watched=10, episode_runtime=50)
+        self.assertEqual(self._ozet()["SAAT"], 1)
+
+    def test_dizide_runtime_yok_sayiliyor(self):
+        # Yalnizca 4 x 30 = 120 dk (2 saat); runtime sayilsaydi 720 dk = 12 saat.
+        self._kayit(content_type="dizi", runtime=600, episodes_watched=4, episode_runtime=30)
+        self.assertEqual(self._ozet()["SAAT"], 2)
+
+    def test_bolum_alanlarindan_biri_bos_dizi_toplama_girmiyor(self):
+        self._kayit(content_type="film", runtime=60)
+        self._kayit(content_type="dizi", episodes_watched=10)   # sure bos
+        self._kayit(content_type="dizi", episode_runtime=45)    # bolum sayisi bos
+        # Yalnizca filmin 60 dakikasi: 1 saat.
+        self.assertEqual(self._ozet()["SAAT"], 1)
+
+    def test_film_ve_dizi_toplanip_tek_kez_yuvarlaniyor(self):
+        # 90 + 2 x 30 = 150 dk -> 3 saat. Ayri ayri yuvarlansaydi 2 + 1 = 3
+        # yine tutardi; bu yuzden 89 + 1 x 1 = 90 dk -> 2 saat de olculuyor
+        # (ayri yuvarlamada 1 + 0 = 1 olurdu).
+        self._kayit(content_type="film", runtime=90)
+        self._kayit(content_type="dizi", episodes_watched=2, episode_runtime=30)
+        self.assertEqual(self._ozet()["SAAT"], 3)
+        Review.objects.all().delete()
+        self._kayit(content_type="film", runtime=89)
+        self._kayit(content_type="dizi", episodes_watched=1, episode_runtime=1)
+        self.assertEqual(self._ozet()["SAAT"], 2)
+
+    def test_yayinda_olmayan_dizi_sayilmiyor(self):
+        self._kayit(content_type="dizi", episodes_watched=10, episode_runtime=60, is_published=False)
+        self._kayit(content_type="film", runtime=60)
+        ozet = self._ozet()
+        self.assertNotIn("DİZİ", ozet)
+        self.assertEqual(ozet["SAAT"], 1)
+
+    # --- Sira ---
+    def test_sayac_sirasi(self):
+        film = self._kayit(content_type="film", runtime=120)
+        self._kayit(content_type="dizi")
+        film.directors.add(Director.objects.create(name="Y"))
+        film.screenwriters.add(Screenwriter.objects.create(name="S"))
+        film.actors.add(Actor.objects.create(name="O"))
+        self.assertEqual(
+            list(self._ozet()),
+            ["FİLM", "DİZİ", "YÖNETMEN", "SENARİST", "OYUNCU", "SAAT"],
+        )
 
 
 class ReviewDetailKunyeTests(TestCase):
